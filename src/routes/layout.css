@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@import '@fontsource-variable/oxanium';
+@import '@fontsource/ubuntu/300.css';
+@import '@fontsource/ubuntu/400.css';
+@import '@fontsource/ubuntu/500.css';
+@import '@fontsource/ubuntu/700.css';
+
+/* Tokens do site da KXP (tailwind.config.cjs do company-website) */
+@theme {
+	--font-sans: 'Ubuntu', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+	--font-display: 'Oxanium Variable', 'Oxanium', sans-serif;
+
+	--color-kxp-blue-400: #3180ff;
+	--color-kxp-blue-500: #0061fe;
+	--color-kxp-blue-600: #004dcb;
+	--color-kxp-blue-700: #003899;
+	--color-kxp-blue-800: #002566;
+	--color-kxp-charcoal-400: #2d3748;
+	--color-kxp-charcoal-500: #1e252d;
+	--color-kxp-charcoal-600: #161c24;
+	--color-kxp-surface: #111b29;
+	--color-kxp-ink: #0b1220;
+}
+
+:root {
+	color-scheme: dark;
+}
+
+@layer base {
+	body {
+		@apply bg-kxp-charcoal-500 font-sans font-light text-slate-100 antialiased;
+	}
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6,
+	button {
+		@apply font-display;
+	}
+	h1,
+	h2 {
+		@apply uppercase;
+	}
+}

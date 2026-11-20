@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: kxp
+      POSTGRES_PASSWORD: kxp_dev_senha
+      POSTGRES_DB: calculadora_kxp
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
