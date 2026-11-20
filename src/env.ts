@@ -11,11 +11,13 @@ export const variables = defineEnvVars({
 		description: 'Segredo usado para assinar as sessões. Em produção, 32+ caracteres aleatórios.'
 	},
 	LLM_API_KEY: {
-		description: 'Chave da API da LLM (RF02). Sem ela, o site usa apenas o modo manual (RF04).',
+		description:
+			'Chave da API da OpenRouter (RF02). Sem ela, o site usa apenas o modo manual (RF04).',
 		schema: opcional
 	},
 	LLM_MODEL: {
-		description: 'Identificador do modelo de LLM usado na interpretação.',
+		description:
+			'Modelo da OpenRouter usado na interpretação. Padrão: deepseek/deepseek-v4.1-flash-1017.',
 		schema: opcional
 	},
 	TURNSTILE_SECRET_KEY: {

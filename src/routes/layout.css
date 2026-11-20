@@ -45,3 +45,9 @@
 		@apply uppercase;
 	}
 }
+
+@layer base {
+	a {
+		@apply text-blue-400 hover:text-blue-300;
+	}
+}

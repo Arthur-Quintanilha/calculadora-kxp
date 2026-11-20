@@ -3,7 +3,9 @@
  * Função pura: não acessa banco nem LLM, então é testável e sempre reproduzível.
  */
 
-export type Complexidade = 'baixa' | 'media' | 'alta';
+import type { Complexidade } from '#lib/complexidade.ts';
+
+export type { Complexidade };
 
 export interface RegraPreco {
 	valorHoraCentavos: number;
@@ -70,10 +72,3 @@ export function calcularEstimativa(regra: RegraPreco, entrada: EntradaCalculo): 
 		)
 	};
 }
-
-export const formatarReais = (centavos: number) =>
-	(centavos / 100).toLocaleString('pt-BR', {
-		style: 'currency',
-		currency: 'BRL',
-		maximumFractionDigits: 0
-	});

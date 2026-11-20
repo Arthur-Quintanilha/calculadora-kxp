@@ -13,6 +13,7 @@ time comercial, que gerencia catálogo, preços e leads no painel administrativo
 - PostgreSQL + Drizzle ORM
 - Better Auth (login dos administradores)
 - Tailwind CSS 4 com os tokens do site da KXP (cores `kxp-*`, Oxanium e Ubuntu)
+- OpenRouter (LLM, DeepSeek V4.1 Flash)
 - Zod (validação), Vitest (testes), ESLint + Prettier
 
 ## Pré-requisitos
@@ -35,7 +36,7 @@ npm run dev                   # http://localhost:5173
 
 Painel: `http://localhost:5173/admin` (e-mail e senha de `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`).
 
-Sem `LLM_API_KEY`, a calculadora funciona só no modo manual (RF04). Sem `TURNSTILE_SECRET_KEY`, a
+A interpretação da descrição usa a [OpenRouter](https://openrouter.ai) com o modelo `deepseek/deepseek-v4.1-flash-1017` (troque em `LLM_MODEL`). Crie a chave em https://openrouter.ai/keys e coloque em `LLM_API_KEY`. Sem chave, ou se a API falhar ou passar de 15 s, a calculadora cai no modo manual (RF04). Sem `TURNSTILE_SECRET_KEY`, a
 verificação anti-bot fica desligada em desenvolvimento.
 
 ## Scripts
@@ -63,12 +64,16 @@ src/
     db/schema.ts                 tabelas: tipos_projeto, funcionalidades, regras_preco,
                                  simulacoes, simulacao_itens, leads (+ tabelas de auth)
     services/pricing.ts          motor de preço (função pura, RN01–RN07, RN15) + testes
-    services/interpretacao.ts    prompt, validação e sanitização da resposta da LLM (RF02, RN02)
+    services/interpretacao.ts    chamada à OpenRouter, saída estruturada e sanitização (RF02, RN02)
     services/turnstile.ts        verificação anti-bot (RNF06)
     services/limite-uso.ts       limite de 5 interpretações por IP/hora (RN11)
     validators/simulacao.ts      schemas Zod (RN10, RN13)
   routes/
-    +page.svelte                 fluxo público (a implementar)
+    +page.svelte                 1. descrição do projeto (chama a LLM; sem LLM vai ao modo manual)
+    simular/revisao              2. revisão dos itens sugeridos pela LLM
+    simular/manual               2. modo manual (fallback)
+    simular/[id]                 3. resultado + pedido de orçamento (lead)
+    simular/[id]/obrigado        confirmação
     admin/login                  login do painel
     admin/(painel)/*             leads, catálogo, regras de preço, relatórios (protegido)
 scripts/seed.ts                  dados iniciais
