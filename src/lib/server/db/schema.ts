@@ -87,7 +87,11 @@ export const simulacoes = pgTable(
 		prazoMaxSemanas: integer('prazo_max_semanas').notNull(),
 		criadoEm: timestamp('criado_em').defaultNow().notNull()
 	},
-	(t) => [index('simulacoes_criado_em_idx').on(t.criadoEm)]
+	(t) => [
+		index('simulacoes_criado_em_idx').on(t.criadoEm),
+		index('simulacoes_tipo_idx').on(t.tipoProjetoId),
+		index('simulacoes_complexidade_idx').on(t.complexidade)
+	]
 );
 
 /** Itens confirmados de cada simulação, com as horas congeladas no momento do cálculo. */
@@ -103,7 +107,10 @@ export const simulacaoItens = pgTable(
 		horas: integer('horas').notNull(),
 		sugeridaPelaLlm: boolean('sugerida_pela_llm').notNull().default(false)
 	},
-	(t) => [primaryKey({ columns: [t.simulacaoId, t.funcionalidadeId] })]
+	(t) => [
+		primaryKey({ columns: [t.simulacaoId, t.funcionalidadeId] }),
+		index('simulacao_itens_funcionalidade_idx').on(t.funcionalidadeId)
+	]
 );
 
 /** RF08 — lead vinculado a uma simulação (RN10). */
@@ -126,7 +133,11 @@ export const leads = pgTable(
 			.$onUpdate(() => new Date())
 			.notNull()
 	},
-	(t) => [index('leads_email_idx').on(t.email), index('leads_status_idx').on(t.status)]
+	(t) => [
+		index('leads_email_idx').on(t.email),
+		index('leads_status_idx').on(t.status),
+		index('leads_criado_em_idx').on(t.criadoEm)
+	]
 );
 
 export const simulacoesRelations = relations(simulacoes, ({ one, many }) => ({

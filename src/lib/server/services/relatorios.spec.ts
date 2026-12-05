@@ -1,7 +1,48 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { db } from '#lib/server/db/index.ts';
-import { buscarRelatorio } from './relatorios';
+import { buscarRelatorio, completarStatus, montarResumo } from './relatorios';
+
+describe('resumo do relatório', () => {
+	it('calcula taxa de contato e ticket médio, e zera quando não há simulação', () => {
+		expect(
+			montarResumo({
+				simulacoes: 4,
+				comContato: 1,
+				somaCentroCentavos: 40_000_00,
+				ganhos: 1,
+				valorGanhoCentavos: 12_000_00
+			})
+		).toEqual({
+			simulacoes: 4,
+			comContato: 1,
+			taxaContatoPct: 25,
+			ticketMedioCentavos: 10_000_00,
+			ganhos: 1,
+			valorGanhoCentavos: 12_000_00
+		});
+
+		expect(
+			montarResumo({
+				simulacoes: 0,
+				comContato: 0,
+				somaCentroCentavos: 0,
+				ganhos: 0,
+				valorGanhoCentavos: 0
+			}).taxaContatoPct
+		).toBe(0);
+	});
+
+	it('mostra os cinco status mesmo quando o período não tem lead', () => {
+		expect(completarStatus([])).toEqual([
+			{ status: 'novo', total: 0, valorCentavos: 0 },
+			{ status: 'em_contato', total: 0, valorCentavos: 0 },
+			{ status: 'proposta_enviada', total: 0, valorCentavos: 0 },
+			{ status: 'ganho', total: 0, valorCentavos: 0 },
+			{ status: 'perdido', total: 0, valorCentavos: 0 }
+		]);
+	});
+});
 
 vi.mock('#lib/server/db/index.ts', async () => {
 	const { drizzle } = await import('drizzle-orm/postgres-js');

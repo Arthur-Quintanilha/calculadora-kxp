@@ -25,7 +25,8 @@
 		"db:studio": "drizzle-kit studio",
 		"auth:schema": "auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes",
 		"db:stop": "docker compose down",
-		"db:seed": "tsx --env-file=.env scripts/seed.ts"
+		"db:seed": "tsx --env-file=.env scripts/seed.ts",
+		"db:seed:demo": "tsx --env-file=.env scripts/seed-demonstracao.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

@@ -1,4 +1,5 @@
 import { count, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { STATUS_LEAD, type StatusLead } from '#lib/leads.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
 	funcionalidades,
@@ -17,6 +18,72 @@ const emBrasilia = (utc: SQL) => sql`(${utc} at time zone 'UTC' at time zone ${f
 const semanaLocal = (utc: SQL) => sql`date_trunc('week', ${emBrasilia(utc)})`;
 
 type Semana = { inicio: string; simulacoes: number; leads: number };
+
+export type ResumoRelatorio = {
+	simulacoes: number;
+	comContato: number;
+	taxaContatoPct: number;
+	ticketMedioCentavos: number;
+	ganhos: number;
+	valorGanhoCentavos: number;
+};
+
+export type ContagemRelatorio = { id: string | number; nome: string; total: number };
+
+export type StatusRelatorio = {
+	status: StatusLead;
+	total: number;
+	valorCentavos: number;
+};
+
+const origens = [
+	{ id: 'llm', nome: 'Pela descrição' },
+	{ id: 'manual', nome: 'Escolha manual' }
+] as const;
+
+/** Centro da faixa (mínimo + máximo) / 2, em centavos. A média do período sai daqui. */
+const centroDaFaixa = sql<number>`(${simulacoes.custoMinCentavos} + ${simulacoes.custoMaxCentavos}) / 2`;
+
+export function montarResumo(entrada: {
+	simulacoes: number;
+	comContato: number;
+	somaCentroCentavos: number;
+	ganhos: number;
+	valorGanhoCentavos: number;
+}): ResumoRelatorio {
+	const { simulacoes, comContato, somaCentroCentavos, ganhos, valorGanhoCentavos } = entrada;
+	return {
+		simulacoes,
+		comContato,
+		taxaContatoPct: simulacoes ? Math.round((comContato / simulacoes) * 100) : 0,
+		ticketMedioCentavos: simulacoes ? Math.round(somaCentroCentavos / simulacoes) : 0,
+		ganhos,
+		valorGanhoCentavos
+	};
+}
+
+export function completarContagens(
+	ordem: readonly { id: string; nome: string }[],
+	achados: { id: string; total: number }[]
+): ContagemRelatorio[] {
+	return ordem.map((item) => ({
+		...item,
+		total: Number(achados.find((achado) => achado.id === item.id)?.total ?? 0)
+	}));
+}
+
+export function completarStatus(
+	achados: { status: StatusLead; total: number; valorCentavos: number }[]
+): StatusRelatorio[] {
+	return STATUS_LEAD.map((status) => {
+		const achado = achados.find((item) => item.status === status);
+		return {
+			status,
+			total: Number(achado?.total ?? 0),
+			valorCentavos: Number(achado?.valorCentavos ?? 0)
+		};
+	});
+}
 
 export async function buscarRelatorio(periodo: PeriodoRelatorio, agora = new Date()) {
 	const fimUtc = sql`(${agora.toISOString()}::timestamptz at time zone 'UTC')`;
@@ -83,5 +150,49 @@ export async function buscarRelatorio(periodo: PeriodoRelatorio, agora = new Dat
 		.where(simulacoesNoPeriodo)
 		.groupBy(simulacoes.complexidade);
 
-	return { semanas: [...semanas], maisSelecionadas, porTipo, porComplexidade };
+	const [linha] = await db
+		.select({
+			simulacoes: count(),
+			comContato: sql<number>`count(${leads.id})::int`,
+			somaCentro: sql<number>`coalesce(sum(${centroDaFaixa}), 0)::int`
+		})
+		.from(simulacoes)
+		.leftJoin(leads, eq(leads.simulacaoId, simulacoes.id))
+		.where(simulacoesNoPeriodo);
+
+	const statusBruto = await db
+		.select({
+			status: leads.status,
+			total: count(),
+			valorCentavos: sql<number>`coalesce(sum(${centroDaFaixa}), 0)::int`
+		})
+		.from(leads)
+		.innerJoin(simulacoes, eq(simulacoes.id, leads.simulacaoId))
+		.where(simulacoesNoPeriodo)
+		.groupBy(leads.status);
+
+	const origemBruta = await db
+		.select({ id: simulacoes.origem, total: count() })
+		.from(simulacoes)
+		.where(simulacoesNoPeriodo)
+		.groupBy(simulacoes.origem);
+
+	const porStatus = completarStatus(statusBruto);
+	const ganhos = porStatus.find((item) => item.status === 'ganho');
+
+	return {
+		semanas: [...semanas],
+		maisSelecionadas,
+		porTipo,
+		porComplexidade,
+		porStatus,
+		porOrigem: completarContagens(origens, origemBruta),
+		resumo: montarResumo({
+			simulacoes: Number(linha?.simulacoes ?? 0),
+			comContato: Number(linha?.comContato ?? 0),
+			somaCentroCentavos: Number(linha?.somaCentro ?? 0),
+			ganhos: ganhos?.total ?? 0,
+			valorGanhoCentavos: ganhos?.valorCentavos ?? 0
+		})
+	};
 }
