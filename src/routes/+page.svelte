@@ -35,12 +35,15 @@
 	<Etapas atual={1} />
 
 	<div class="flex flex-col items-center gap-4 text-center">
-		<h1 class="text-4xl leading-tight font-bold text-white md:text-5xl">
+		<h1 class="max-w-3xl text-4xl leading-tight font-bold text-balance text-white md:text-5xl">
 			Quanto custa criar o seu software?
 		</h1>
 		<p class="max-w-2xl text-lg leading-relaxed text-slate-300">
-			Conte com as suas palavras o que você precisa. A gente traduz em funcionalidades e mostra uma
+			Conte com as suas palavras o que você precisa. A gente sugere as funcionalidades e mostra uma
 			faixa de custo e prazo na hora, sem cadastro.
+		</p>
+		<p class="max-w-xl text-sm leading-relaxed text-slate-400">
+			O valor sai da tabela de preços da KXP. Você revisa os itens antes de ver a estimativa.
 		</p>
 	</div>
 
@@ -75,9 +78,16 @@
 				<label for="descricao" class="font-display text-xl font-semibold text-white"
 					>Descreva seu projeto</label
 				>
-				<span class="text-sm {valida || total === 0 ? 'text-slate-400' : 'text-amber-300'}"
-					>{total.toLocaleString('pt-BR')} / 1.000 caracteres</span
+				<span
+					id="limite-descricao"
+					class="text-sm tabular-nums {total > 0 && !valida ? 'text-amber-300' : 'text-slate-400'}"
 				>
+					{#if total > 0 && total < 30}
+						Faltam {(30 - total).toLocaleString('pt-BR')} caracteres
+					{:else}
+						{total.toLocaleString('pt-BR')} / 1.000
+					{/if}
+				</span>
 			</div>
 			<textarea
 				id="descricao"
@@ -85,21 +95,24 @@
 				rows="7"
 				maxlength="1000"
 				required
+				aria-describedby="limite-descricao"
 				bind:value={descricao}
 				placeholder="Ex.: Quero um aplicativo para os clientes da minha barbearia agendarem horário e pagarem pelo celular. Também preciso de um painel para ver a agenda do dia."
-				class="w-full resize-y rounded-xl border-white/15 bg-kxp-ink p-4 text-base leading-relaxed font-light text-slate-100 placeholder:text-slate-500 focus:border-kxp-blue-400 focus:ring-kxp-blue-400"
+				class="w-full resize-y rounded-xl border-white/15 bg-kxp-ink p-4 text-base leading-relaxed font-light text-slate-100 placeholder:text-slate-400 focus:border-kxp-blue-400 focus:ring-kxp-blue-400"
 			></textarea>
 
-			<div class="flex flex-wrap items-center gap-2.5">
-				<span class="text-sm text-slate-400">Sem ideia de por onde começar? Use um exemplo:</span>
-				{#each Object.entries(exemplos) as [rotulo, texto] (rotulo)}
-					<button
-						type="button"
-						onclick={() => (descricao = texto)}
-						class="min-h-11 rounded-full border border-white/15 bg-white/5 px-4 font-sans text-sm text-slate-200 hover:border-white/35"
-						>{rotulo}</button
-					>
-				{/each}
+			<div class="flex flex-col gap-2.5">
+				<p class="text-sm text-slate-400">Comece por um exemplo</p>
+				<div class="flex flex-wrap gap-2">
+					{#each Object.entries(exemplos) as [rotulo, texto] (rotulo)}
+						<button
+							type="button"
+							onclick={() => (descricao = texto)}
+							class="min-h-11 rounded-full border border-white/15 bg-white/5 px-4 font-sans text-sm text-slate-200 hover:border-kxp-blue-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kxp-blue-400"
+							>{rotulo}</button
+						>
+					{/each}
+				</div>
 			</div>
 
 			<p class="flex items-start gap-2.5 text-sm leading-relaxed text-slate-400">
@@ -123,39 +136,24 @@
 
 			{#if form?.erro}<p role="alert" class="text-sm text-amber-300">{form.erro}</p>{/if}
 
-			<div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+			<div class="flex flex-wrap items-center justify-end gap-4 border-t border-white/10 pt-5">
 				{#if PUBLIC_TURNSTILE_SITE_KEY}
 					<div
-						class="cf-turnstile"
+						class="cf-turnstile mr-auto"
 						data-sitekey={PUBLIC_TURNSTILE_SITE_KEY}
 						data-theme="dark"
 					></div>
-				{:else}
-					<span></span>
 				{/if}
-				<div class="flex flex-wrap items-center gap-5">
+				<div class="flex flex-wrap items-center justify-end gap-5">
 					<a href={resolve('/simular/manual')}>Prefiro escolher manualmente</a>
 					<button
 						disabled={!valida}
-						class="min-h-12 rounded-md bg-kxp-blue-500 px-7 font-semibold tracking-wide text-white uppercase hover:bg-kxp-blue-600 disabled:cursor-not-allowed disabled:bg-kxp-charcoal-400 disabled:text-slate-400"
+						class="min-h-12 rounded-md bg-kxp-blue-500 px-7 font-semibold tracking-wide text-white uppercase hover:bg-kxp-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-kxp-charcoal-400 disabled:text-slate-400"
 					>
-						{valida ? 'Gerar estimativa' : 'Escreva pelo menos 30 caracteres'}
+						Gerar estimativa
 					</button>
 				</div>
 			</div>
 		</form>
 	{/if}
-
-	<section
-		aria-label="Como funciona"
-		class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5"
-	>
-		{#each [['01', 'Você descreve', 'Do seu jeito, sem precisar saber termos técnicos.'], ['02', 'Você confere os itens', 'A IA sugere as funcionalidades; você tira ou adiciona o que quiser.'], ['03', 'Você recebe a faixa', 'Custo e prazo calculados pela tabela de preços da KXP, não pela IA.']] as [n, titulo, texto] (n)}
-			<div class="flex flex-col gap-2.5 rounded-xl border border-white/10 p-6">
-				<span class="font-display text-3xl font-bold text-kxp-blue-400">{n}</span>
-				<h2 class="text-lg font-semibold text-white normal-case">{titulo}</h2>
-				<p class="text-slate-400">{texto}</p>
-			</div>
-		{/each}
-	</section>
 </PaginaSite>

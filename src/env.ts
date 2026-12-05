@@ -29,5 +29,10 @@ export const variables = defineEnvVars({
 		description: 'Chave pública do widget do Turnstile.',
 		public: true,
 		schema: opcional
+	},
+	RESEND_API_KEY: {
+		description:
+			'Chave da Resend para o e-mail de redefinição de senha. Sem ela, o link só aparece no log do servidor.',
+		schema: opcional
 	}
 });

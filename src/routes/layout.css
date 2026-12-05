@@ -50,4 +50,14 @@
 	a {
 		@apply text-blue-400 hover:text-blue-300;
 	}
+
+	::selection {
+		background-color: #0061fe;
+		color: #fff;
+	}
+
+	textarea,
+	input {
+		caret-color: #3180ff;
+	}
 }
