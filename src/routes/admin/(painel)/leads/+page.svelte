@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { ROTULO_COMPLEXIDADE } from '#lib/complexidade.ts';
 	import { formatarHoras, formatarReais } from '#lib/formatacao.ts';
-	import { ROTULO_STATUS, STATUS_LEAD, type FiltroPainel, type StatusLead } from '#lib/leads.ts';
+	import { ROTULO_STATUS, STATUS_LEAD, type FiltroPainel } from '#lib/leads.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -28,19 +28,11 @@
 		});
 
 	const hrefFiltro = (id: FiltroPainel) => (id === 'todas' ? rota : `${rota}?situacao=${id}`);
-	const hrefLinha = (id: string) => {
+	const hrefDetalhe = (id: string) => {
 		const params = new URLSearchParams();
 		if (data.filtro !== 'todas') params.set('situacao', data.filtro);
-		params.set('id', id);
-		return `${rota}?${params}`;
-	};
-
-	const corStatus: Record<StatusLead, string> = {
-		novo: 'bg-kxp-blue-500/15 text-kxp-blue-400',
-		em_contato: 'bg-amber-500/15 text-amber-200',
-		proposta_enviada: 'bg-white/10 text-slate-200',
-		ganho: 'bg-green-500/15 text-green-300',
-		perdido: 'bg-white/10 text-slate-400'
+		const consulta = params.toString();
+		return `${rota}/${id}${consulta ? `?${consulta}` : ''}`;
 	};
 </script>
 
@@ -108,13 +100,12 @@
 				{#each data.linhas as linha (linha.id)}
 					<tr class="border-b border-white/5 last:border-0">
 						<td class="{celula} text-sm whitespace-nowrap text-slate-300">
-							<a href={hrefLinha(linha.id)} class="text-slate-200">
-								{quando(linha.criadoEm)}
-							</a>
-							<div class="mt-1 text-xs text-slate-400">{linha.protocolo}</div>
+							<div>{quando(linha.criadoEm)}</div>
+							<a href={hrefDetalhe(linha.id)} class="mt-1 block text-xs">{linha.protocolo}</a>
 						</td>
 						<td class="{celula} min-w-48">
 							<div class="font-medium text-slate-100">{linha.tipo}</div>
+							<a href={hrefDetalhe(linha.id)} class="mt-1 block text-sm">Ver simulação</a>
 							<div class="mt-1 text-sm text-slate-400">
 								{linha.origem === 'llm' ? 'Pela descrição' : 'Escolha manual'} · {ROTULO_COMPLEXIDADE[
 									linha.complexidade
@@ -174,34 +165,4 @@
 			</tbody>
 		</table>
 	</div>
-{/if}
-
-{#if data.detalhe}
-	<section class="mt-6 rounded-2xl border border-white/10 p-6">
-		<div class="flex flex-wrap items-baseline justify-between gap-3">
-			<h2 class="text-xl font-semibold text-white normal-case">
-				{data.detalhe.protocolo} · {data.detalhe.tipo}
-			</h2>
-			<a href={hrefFiltro(data.filtro)} class="text-sm">Fechar</a>
-		</div>
-		{#if data.detalhe.descricao}
-			<p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">{data.detalhe.descricao}</p>
-		{/if}
-		<ul class="mt-4 flex flex-wrap gap-2">
-			{#each data.detalhe.itens as item (item.nome)}
-				<li class="rounded-full border border-white/15 px-3 py-1.5 text-sm text-slate-200">
-					{item.nome} · {formatarHoras(item.horas)}
-				</li>
-			{/each}
-		</ul>
-		{#if data.detalhe.lead}
-			<p class="mt-4 text-sm text-slate-300">
-				<span
-					class="rounded-full px-2.5 py-1 text-xs font-medium {corStatus[data.detalhe.lead.status]}"
-				>
-					{ROTULO_STATUS[data.detalhe.lead.status]}
-				</span>
-			</p>
-		{/if}
-	</section>
 {/if}

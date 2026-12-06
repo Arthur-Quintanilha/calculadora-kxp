@@ -4,7 +4,7 @@
 	import PaginaSite from '#lib/components/PaginaSite.svelte';
 	import Etapas from '#lib/components/Etapas.svelte';
 	import { ROTULO_COMPLEXIDADE } from '#lib/complexidade.ts';
-	import { formatarHoras, formatarMultiplicador, formatarReais } from '#lib/formatacao.ts';
+	import { formatarHoras, formatarReais } from '#lib/formatacao.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -34,16 +34,6 @@
 			].toLowerCase()}
 		</p>
 	</div>
-
-	{#if s.preliminar}
-		<p
-			role="status"
-			class="rounded-xl border border-amber-500/45 bg-amber-500/10 px-5 py-4 text-amber-200"
-		>
-			Estimativa preliminar, sujeita a análise: você marcou “Outro”, então a KXP precisa entender
-			melhor essa parte do projeto.
-		</p>
-	{/if}
 
 	<div class="flex flex-wrap items-start gap-7">
 		<section aria-label="Valores" class="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
@@ -103,48 +93,38 @@
 					>
 				</button>
 				{#if aberto}
-					<div class="flex flex-col gap-3.5 px-6 pb-5.5">
+					<div class="px-6 pb-5">
 						<table class="w-full text-left">
-							<thead
-								><tr class="text-slate-400"
-									><th scope="col" class="border-b border-white/10 py-2 font-medium">Item</th><th
-										scope="col"
-										class="border-b border-white/10 py-2 text-right font-medium">Horas</th
-									></tr
-								></thead
-							>
+							<thead>
+								<tr class="text-slate-400">
+									<th scope="col" class="border-b border-white/10 py-2 font-medium">Item</th>
+									<th scope="col" class="border-b border-white/10 py-2 text-right font-medium"
+										>Horas</th
+									>
+								</tr>
+							</thead>
 							<tbody>
 								{#each c.itens as item (item.nome)}
-									<tr
-										><td class="py-2 text-slate-200">{item.nome}</td><td
-											class="py-2 text-right text-slate-200">{formatarHoras(item.horas)}</td
-										></tr
-									>
+									<tr>
+										<td class="py-2 text-slate-200">{item.nome}</td>
+										<td class="py-2 text-right text-slate-200">{formatarHoras(item.horas)}</td>
+									</tr>
 								{/each}
-								<tr
-									><td class="border-t border-white/10 py-2.5 font-medium text-white">Total</td><td
-										class="border-t border-white/10 py-2.5 text-right font-medium text-white"
+								<tr>
+									<td class="border-t border-white/10 py-2.5 font-medium text-white">Total</td>
+									<td class="border-t border-white/10 py-2.5 text-right font-medium text-white"
 										>{formatarHoras(s.horasTotais)}</td
-									></tr
-								>
+									>
+								</tr>
 							</tbody>
 						</table>
-						<p class="rounded-lg bg-kxp-ink px-4 py-3.5 text-sm leading-relaxed text-slate-300">
-							(custo base {formatarReais(c.custoBase)} + {formatarHoras(s.horasTotais)} × {formatarReais(
-								c.valorHora
-							)}) × {formatarMultiplicador(c.multPct)} de complexidade {ROTULO_COMPLEXIDADE[
-								s.complexidade
-							].toLowerCase()}
-							= <strong class="font-medium text-white">{formatarReais(c.custoCentral)}</strong>. A
-							faixa considera {c.margem}% para mais e para menos, arredondada de R$ 500 em R$ 500.
-						</p>
 					</div>
 				{/if}
 			</div>
 
 			<p class="text-sm text-slate-400">
-				* Estimativa preliminar, calculada pela tabela de preços vigente da KXP (versão {c.versao}).
-				O valor final depende do levantamento de requisitos.
+				* Calculada pela tabela de preços vigente da KXP (versão {c.versao}). O valor final depende
+				do levantamento de requisitos.
 			</p>
 			<div class="flex flex-wrap gap-5">
 				<a href={resolve('/')}>Fazer outra simulação</a>

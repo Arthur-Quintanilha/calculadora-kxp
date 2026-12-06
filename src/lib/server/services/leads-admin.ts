@@ -61,18 +61,79 @@ export async function listarPainel(): Promise<LinhaPainel[]> {
 			nome: item.funcionalidade.nome,
 			horas: item.horas
 		})),
-		lead: simulacao.lead
-			? {
-					id: simulacao.lead.id,
-					nome: simulacao.lead.nome,
-					email: simulacao.lead.email,
-					empresa: simulacao.lead.empresa,
-					telefone: simulacao.lead.telefone,
-					status: simulacao.lead.status,
-					criadoEm: simulacao.lead.criadoEm.toISOString()
-				}
-			: null
+		lead: leadDe(simulacao.lead)
 	}));
+}
+
+export type DetalheSimulacao = LinhaPainel & {
+	justificativa: string | null;
+	regraVersao: number;
+	itens: { nome: string; horas: number; sugeridaPelaLlm: boolean }[];
+};
+
+/** Uma simulação com o texto, a regra usada e o contato, quando existir. */
+export async function buscarSimulacao(id: string): Promise<DetalheSimulacao | null> {
+	const simulacao = await db.query.simulacoes.findFirst({
+		where: eq(simulacoes.id, id),
+		with: {
+			tipoProjeto: true,
+			regraPreco: true,
+			itens: { with: { funcionalidade: true } },
+			lead: true
+		}
+	});
+	if (!simulacao) return null;
+
+	const itens = simulacao.itens
+		.map((item) => ({
+			nome: item.funcionalidade.nome,
+			horas: item.horas,
+			sugeridaPelaLlm: item.sugeridaPelaLlm
+		}))
+		.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+	return {
+		id: simulacao.id,
+		protocolo: protocolo(simulacao.id),
+		criadoEm: simulacao.criadoEm.toISOString(),
+		origem: simulacao.origem,
+		complexidade: simulacao.complexidade,
+		preliminar: simulacao.preliminar,
+		tipo: simulacao.tipoProjeto.nome,
+		custoMinCentavos: simulacao.custoMinCentavos,
+		custoMaxCentavos: simulacao.custoMaxCentavos,
+		prazoMinSemanas: simulacao.prazoMinSemanas,
+		prazoMaxSemanas: simulacao.prazoMaxSemanas,
+		horasTotais: simulacao.horasTotais,
+		descricao: simulacao.descricao,
+		justificativa: simulacao.justificativa,
+		regraVersao: simulacao.regraPreco.versao,
+		itens,
+		lead: leadDe(simulacao.lead)
+	};
+}
+
+function leadDe(
+	lead: {
+		id: string;
+		nome: string;
+		email: string;
+		empresa: string | null;
+		telefone: string | null;
+		status: StatusLead;
+		criadoEm: Date;
+	} | null
+): LinhaPainel['lead'] {
+	if (!lead) return null;
+	return {
+		id: lead.id,
+		nome: lead.nome,
+		email: lead.email,
+		empresa: lead.empresa,
+		telefone: lead.telefone,
+		status: lead.status,
+		criadoEm: lead.criadoEm.toISOString()
+	};
 }
 
 export function filtrarPainel(linhas: LinhaPainel[], filtro: FiltroPainel) {

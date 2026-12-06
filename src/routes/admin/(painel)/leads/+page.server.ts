@@ -12,11 +12,9 @@ import { statusLeadSchema } from '#lib/server/validators/leads.ts';
 export const load: PageServerLoad = async ({ url }) => {
 	const filtro = filtroPainel(url.searchParams.get('situacao'));
 	const todas = await listarPainel();
-	const id = url.searchParams.get('id');
 	return {
 		filtro,
 		linhas: filtrarPainel(todas, filtro),
-		detalhe: todas.find((linha) => linha.id === id) ?? null,
 		totais: {
 			simulacoes: todas.length,
 			comContato: todas.filter((linha) => linha.lead).length,

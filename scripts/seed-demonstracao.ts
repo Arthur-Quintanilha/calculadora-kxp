@@ -21,6 +21,7 @@ import { opcoesDeConexao } from '../src/lib/server/db/conexao.ts';
 import * as schema from '../src/lib/server/db/schema.ts';
 import { calcularEstimativa, type RegraPreco } from '../src/lib/server/services/pricing.ts';
 import type { StatusLead } from '../src/lib/leads.ts';
+import { funcionalidadesIniciais } from './catalogo-inicial.ts';
 
 const PREFIXO = 'd1000000-0000-4000-8000-';
 
@@ -47,19 +48,108 @@ const client = postgres(url, {
 });
 const db = drizzle(client, { schema });
 
-const pedidos = [
-	'App para a clínica marcar consultas e lembrar o paciente no dia.',
-	'Sistema web de estoque para três lojas, com alerta de produto acabando.',
-	'Site institucional com formulário de orçamento e páginas dos serviços.',
-	'App de delivery do restaurante, com cardápio e pagamento no celular.',
-	'Painel para a imobiliária acompanhar visitas e propostas.',
-	'Sistema de agendamento da barbearia, com escolha de profissional.',
-	'Área do aluno de um curso online, com aulas e certificado.',
-	'App de fidelidade da cafeteria, com pontos a cada compra.',
-	'Gestão de ordens de serviço da oficina, do orçamento à entrega.',
-	'Portal da associação de moradores, com boletos e avisos.',
-	'Catálogo da loja de roupas com pedido pelo WhatsApp e estoque.',
-	'Sistema da transportadora para acompanhar cargas e motoristas.'
+const cenarios: {
+	pedido: string;
+	tipo: string;
+	funcionalidades: string[];
+	complexidade: Complexidade;
+	forcarLlm?: boolean;
+	justificativa?: string;
+}[] = [
+	{
+		pedido: 'App para a clínica marcar consultas e lembrar o paciente no dia.',
+		tipo: 'Sistema web',
+		funcionalidades: ['Login e cadastro', 'Agendamento de horários', 'Notificações e lembretes'],
+		complexidade: 'media'
+	},
+	{
+		pedido: 'Sistema web de estoque para três lojas, com alerta de produto acabando.',
+		tipo: 'Sistema web',
+		funcionalidades: [
+			'Login e cadastro',
+			'Gestão de estoque',
+			'Notificações e lembretes',
+			'Relatórios'
+		],
+		complexidade: 'media'
+	},
+	{
+		pedido: 'Site institucional com formulário de orçamento e páginas dos serviços.',
+		tipo: 'Site institucional',
+		funcionalidades: ['Formulário de contato'],
+		complexidade: 'baixa'
+	},
+	{
+		pedido: 'App de delivery do restaurante, com cardápio e pagamento no celular.',
+		tipo: 'App + sistema web',
+		funcionalidades: [
+			'Login e cadastro',
+			'Entrega',
+			'Pagamento online',
+			'Rastreamento em tempo real',
+			'Painel administrativo'
+		],
+		complexidade: 'alta',
+		forcarLlm: true,
+		justificativa:
+			'Cardápio, pagamento e rastreamento do entregador no mapa. Essa integração deixa a complexidade alta.'
+	},
+	{
+		pedido: 'Painel para a imobiliária acompanhar visitas e propostas.',
+		tipo: 'Sistema web',
+		funcionalidades: ['Login e cadastro', 'Agendamento de horários', 'Gestão de propostas'],
+		complexidade: 'media'
+	},
+	{
+		pedido: 'Sistema de agendamento da barbearia, com escolha de profissional.',
+		tipo: 'Sistema web',
+		funcionalidades: ['Login e cadastro', 'Agendamento de horários', 'Notificações e lembretes'],
+		complexidade: 'media'
+	},
+	{
+		pedido: 'Área do aluno de um curso online, com aulas e certificado.',
+		tipo: 'Sistema web',
+		funcionalidades: ['Login e cadastro', 'Conteúdo e certificados'],
+		complexidade: 'media'
+	},
+	{
+		pedido: 'App de fidelidade da cafeteria, com pontos a cada compra.',
+		tipo: 'Aplicativo mobile',
+		funcionalidades: ['Login e cadastro', 'Programa de fidelidade', 'Pagamento online'],
+		complexidade: 'media'
+	},
+	{
+		pedido: 'Gestão de ordens de serviço da oficina, do orçamento à entrega.',
+		tipo: 'Sistema web',
+		funcionalidades: ['Login e cadastro', 'Ordens de serviço', 'Pagamento online'],
+		complexidade: 'media'
+	},
+	{
+		pedido: 'Portal da associação de moradores, com boletos e avisos.',
+		tipo: 'Sistema web',
+		funcionalidades: ['Login e cadastro', 'Cobrança e boletos', 'Notificações e lembretes'],
+		complexidade: 'media'
+	},
+	{
+		pedido: 'Catálogo da loja de roupas com pedido pelo WhatsApp e estoque.',
+		tipo: 'Sistema web',
+		funcionalidades: ['Catálogo de produtos', 'Gestão de estoque', 'Pedido pelo WhatsApp'],
+		complexidade: 'media'
+	},
+	{
+		pedido: 'Sistema da transportadora para acompanhar cargas e motoristas.',
+		tipo: 'App + sistema web',
+		funcionalidades: [
+			'Login e cadastro',
+			'Rastreamento em tempo real',
+			'Painel administrativo',
+			'Relatórios'
+		],
+		complexidade: 'alta',
+		forcarLlm: true,
+		justificativa:
+			'Cargas e motoristas acompanhados ao vivo, com painel e relatórios. A complexidade fica alta.'
+	}
 ];
 
 const pessoas = [
@@ -95,15 +185,6 @@ function mulberry32(semente: number) {
 	};
 }
 
-function amostra<T>(lista: T[], quantidade: number, aleatorio: () => number) {
-	const copia = [...lista];
-	const saida: T[] = [];
-	for (let i = 0; i < quantidade && copia.length > 0; i++) {
-		saida.push(copia.splice(Math.floor(aleatorio() * copia.length), 1)[0]);
-	}
-	return saida;
-}
-
 function idDemo(n: number) {
 	return `${PREFIXO}${n.toString(16).padStart(12, '0')}`;
 }
@@ -128,6 +209,7 @@ function statusDoLead(diasAtras: number, aleatorio: () => number): StatusLead {
 }
 
 async function main() {
+	await db.insert(schema.funcionalidades).values(funcionalidadesIniciais).onConflictDoNothing();
 	const tipos = await db.select().from(schema.tiposProjeto);
 	const funcionalidades = await db.select().from(schema.funcionalidades);
 	const [regraSalva] = await db
@@ -148,7 +230,7 @@ async function main() {
 			alta: regraSalva.multAltaPct
 		}
 	};
-	const catalogo = funcionalidades.filter((item) => !item.ehOutro);
+	const porNome = new Map(funcionalidades.map((item) => [item.nome, item]));
 	const outro = funcionalidades.find((item) => item.ehOutro);
 	const aleatorio = mulberry32(20260512);
 	const agora = new Date();
@@ -167,17 +249,21 @@ async function main() {
 			quando.setUTCDate(quando.getUTCDate() - diasAtras);
 			if (quando.getTime() > agora.getTime()) quando.setTime(agora.getTime() - 60_000);
 
-			const tipo = tipos[Math.floor(aleatorio() * tipos.length)];
-			const escolhidas = amostra(catalogo, 2 + Math.floor(aleatorio() * 3), aleatorio);
-			const temOutro = Boolean(outro) && aleatorio() < 0.12;
+			const cenario = cenarios[sequencia % cenarios.length];
+			const tipo = tipos.find((item) => item.nome === cenario.tipo);
+			if (!tipo) throw new Error(`Tipo ausente no catálogo: ${cenario.tipo}`);
+			const escolhidas = cenario.funcionalidades.map((nome) => {
+				const item = porNome.get(nome);
+				if (!item) throw new Error(`Funcionalidade ausente no catálogo: ${nome}`);
+				return item;
+			});
+			const temOutro = Boolean(outro) && !cenario.forcarLlm && aleatorio() < 0.08;
 			const funcionalidadesDaSimulacao = temOutro && outro ? [...escolhidas, outro] : escolhidas;
-			const origem = aleatorio() < 0.72 ? 'llm' : 'manual';
-			const sugestao: Complexidade =
-				aleatorio() < 0.28 ? 'baixa' : aleatorio() < 0.7 ? 'media' : 'alta';
+			const origem = cenario.forcarLlm || aleatorio() < 0.72 ? 'llm' : 'manual';
 			const complexidade = definirComplexidade({
 				quantidade: funcionalidadesDaSimulacao.length,
 				temOutro,
-				sugestaoLlm: origem === 'llm' ? sugestao : undefined
+				sugestaoLlm: origem === 'llm' ? cenario.complexidade : undefined
 			});
 			const estimativa = calcularEstimativa(regra, {
 				custoBaseCentavos: tipo.custoBaseCentavos,
@@ -187,7 +273,7 @@ async function main() {
 			});
 			const [pessoa, empresa] = pessoas[sequencia % pessoas.length];
 			const id = idDemo(sequencia);
-			const pedido = pedidos[sequencia % pedidos.length];
+			const pedido = cenario.pedido;
 
 			simulacoes.push({
 				id,
@@ -196,7 +282,9 @@ async function main() {
 				origem,
 				descricao: `${pedido} Empresa: ${empresa}.`,
 				complexidade: estimativa.complexidade,
-				justificativa: justificativaPadrao(estimativa.complexidade, temOutro),
+				justificativa: temOutro
+					? justificativaPadrao(estimativa.complexidade, true)
+					: (cenario.justificativa ?? justificativaPadrao(estimativa.complexidade, false)),
 				preliminar: estimativa.preliminar,
 				horasTotais: estimativa.horasTotais,
 				custoMinCentavos: estimativa.custoMinCentavos,
