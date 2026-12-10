@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { definirJustificativa, JUSTIFICATIVA_OUTRO } from '#lib/complexidade.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { buscarSimulacao } from '#lib/server/services/simulacoes.ts';
 import { registrarLead } from '#lib/server/services/simulacoes.ts';
@@ -15,12 +16,18 @@ export const load: PageServerLoad = async ({ params }) => {
 	const itens = sim.itens
 		.map((i) => ({ nome: i.funcionalidade.nome, horas: i.horas, outro: i.funcionalidade.ehOutro }))
 		.sort((a, b) => Number(a.outro) - Number(b.outro));
+	// Registros anteriores podem trazer o texto da interpretação mesmo quando “Outro” foi marcado.
+	const justificativa = sim.preliminar
+		? JUSTIFICATIVA_OUTRO
+		: (sim.justificativa ??
+			(sim.origem === 'manual' ? definirJustificativa(sim.complexidade, false) : null));
 
 	return {
 		simulacao: {
 			id: sim.id,
 			tipo: sim.tipoProjeto.nome,
 			complexidade: sim.complexidade,
+			justificativa,
 			preliminar: sim.preliminar,
 			horasTotais: sim.horasTotais,
 			custoMin: sim.custoMinCentavos,

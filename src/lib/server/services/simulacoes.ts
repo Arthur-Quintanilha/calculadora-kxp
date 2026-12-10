@@ -7,7 +7,7 @@ import {
 	simulacoes,
 	tiposProjeto
 } from '#lib/server/db/schema.ts';
-import { definirComplexidade, type Complexidade } from '#lib/complexidade.ts';
+import { definirComplexidade, definirJustificativa, type Complexidade } from '#lib/complexidade.ts';
 import { buscarRegraVigente, paraRegraDeCalculo } from './catalogo';
 import { calcularEstimativa } from './pricing';
 import type { ConfirmacaoInput, LeadInput } from '#lib/server/validators/simulacao.ts';
@@ -56,7 +56,11 @@ export async function criarSimulacao(entrada: ConfirmacaoInput & { justificativa
 				origem: entrada.origem,
 				descricao: entrada.descricao || null,
 				complexidade: estimativa.complexidade,
-				justificativa: entrada.justificativa ?? null,
+				justificativa: definirJustificativa(
+					estimativa.complexidade,
+					temOutro,
+					entrada.origem === 'llm' ? entrada.justificativa : undefined
+				),
 				preliminar: estimativa.preliminar,
 				horasTotais: estimativa.horasTotais,
 				custoMinCentavos: estimativa.custoMinCentavos,

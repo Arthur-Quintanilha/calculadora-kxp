@@ -33,6 +33,9 @@
 				s.complexidade
 			].toLowerCase()}
 		</p>
+		{#if s.justificativa}
+			<p class="max-w-prose text-sm text-slate-300">{s.justificativa}</p>
+		{/if}
 	</div>
 
 	<div class="flex flex-wrap items-start gap-7">
@@ -62,6 +65,9 @@
 						>
 					</div>
 				</div>
+				<p class="border-t border-white/10 px-8 py-4 text-sm text-slate-300">
+					Esta faixa é uma estimativa. O preço final depende do detalhamento do escopo.
+				</p>
 				<div class="flex flex-wrap gap-2.5 border-t border-white/10 px-8 py-5">
 					<span class="mr-1 self-center text-sm text-slate-400">Incluído:</span>
 					{#each c.itens as item (item.nome)}
@@ -123,8 +129,7 @@
 			</div>
 
 			<p class="text-sm text-slate-400">
-				* Calculada pela tabela de preços vigente da KXP (versão {c.versao}). O valor final depende
-				do levantamento de requisitos.
+				* Calculada pela tabela de preços vigente da KXP (versão {c.versao}).
 			</p>
 			<div class="flex flex-wrap gap-5">
 				<a href={resolve('/')}>Fazer outra simulação</a>

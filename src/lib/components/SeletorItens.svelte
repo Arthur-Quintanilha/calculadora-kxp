@@ -3,7 +3,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import {
 		definirComplexidade,
-		justificativaPadrao,
+		definirJustificativa,
 		ROTULO_COMPLEXIDADE,
 		type Complexidade
 	} from '#lib/complexidade.ts';
@@ -54,9 +54,7 @@
 		})
 	);
 	const justificativa = $derived(
-		!temOutro && origem === 'llm' && justificativaLlm
-			? justificativaLlm
-			: justificativaPadrao(complexidade, temOutro)
+		definirJustificativa(complexidade, temOutro, origem === 'llm' ? justificativaLlm : undefined)
 	);
 	const nivel = $derived({ baixa: 1, media: 2, alta: 3 }[complexidade]);
 	const corNivel = $derived(

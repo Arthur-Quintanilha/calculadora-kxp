@@ -25,9 +25,16 @@ export function definirComplexidade(params: {
 	return 'media';
 }
 
-export function justificativaPadrao(c: Complexidade, temOutro: boolean): string {
-	if (temOutro)
-		return 'Você marcou “Outro”: a complexidade passa a alta e a estimativa fica preliminar.';
+export const JUSTIFICATIVA_OUTRO =
+	'Você marcou “Outro”: a complexidade passa a alta e a estimativa fica preliminar.';
+
+export function definirJustificativa(
+	c: Complexidade,
+	temOutro: boolean,
+	justificativaLlm?: string
+): string {
+	if (temOutro) return JUSTIFICATIVA_OUTRO;
+	if (justificativaLlm) return justificativaLlm;
 	if (c === 'alta') return 'Muitas funcionalidades combinadas aumentam o esforço de integração.';
 	if (c === 'baixa') return 'Poucas funcionalidades e escopo enxuto.';
 	return 'Escopo moderado, com algumas integrações entre as funcionalidades.';

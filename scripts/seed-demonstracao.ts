@@ -14,7 +14,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import {
 	definirComplexidade,
-	justificativaPadrao,
+	definirJustificativa,
 	type Complexidade
 } from '../src/lib/complexidade.ts';
 import { opcoesDeConexao } from '../src/lib/server/db/conexao.ts';
@@ -282,9 +282,11 @@ async function main() {
 				origem,
 				descricao: `${pedido} Empresa: ${empresa}.`,
 				complexidade: estimativa.complexidade,
-				justificativa: temOutro
-					? justificativaPadrao(estimativa.complexidade, true)
-					: (cenario.justificativa ?? justificativaPadrao(estimativa.complexidade, false)),
+				justificativa: definirJustificativa(
+					estimativa.complexidade,
+					temOutro,
+					cenario.justificativa
+				),
 				preliminar: estimativa.preliminar,
 				horasTotais: estimativa.horasTotais,
 				custoMinCentavos: estimativa.custoMinCentavos,
