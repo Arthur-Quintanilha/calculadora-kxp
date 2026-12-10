@@ -75,9 +75,12 @@
 			class="flex flex-col gap-5 rounded-2xl border border-white/10 bg-kxp-surface p-6 sm:p-8"
 		>
 			<div class="flex flex-wrap items-baseline justify-between gap-2">
-				<label for="descricao" class="font-display text-xl font-semibold text-white"
-					>Descreva seu projeto</label
-				>
+				<div class="flex flex-col gap-1">
+					<label for="descricao" class="font-display text-xl font-semibold text-white"
+						>Descreva seu projeto</label
+					>
+					<p id="minimo-descricao" class="text-sm text-slate-400">Mínimo de 30 caracteres</p>
+				</div>
 				<span
 					id="limite-descricao"
 					class="text-sm tabular-nums {total > 0 && !valida ? 'text-amber-300' : 'text-slate-400'}"
@@ -95,7 +98,7 @@
 				rows="7"
 				maxlength="1000"
 				required
-				aria-describedby="limite-descricao"
+				aria-describedby="minimo-descricao limite-descricao"
 				bind:value={descricao}
 				placeholder="Ex.: Quero um aplicativo para os clientes da minha barbearia agendarem horário e pagarem pelo celular. Também preciso de um painel para ver a agenda do dia."
 				class="w-full resize-y rounded-xl border-white/15 bg-kxp-ink p-4 text-base leading-relaxed font-light text-slate-100 placeholder:text-slate-400 focus:border-kxp-blue-400 focus:ring-kxp-blue-400"
