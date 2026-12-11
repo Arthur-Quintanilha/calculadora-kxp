@@ -1,6 +1,6 @@
 # Calculadora KXP
 
-Calculadora de custos de software da KXP Tech — projeto da disciplina CSI606 (Sistemas Web I, UFOP).
+Calculadora de custos de software da KXP Tech, projeto da disciplina CSI606 (Sistemas Web I, UFOP).
 O visitante descreve o projeto em texto livre, uma LLM traduz a descrição em itens do catálogo e as
 regras de preço do banco calculam uma faixa de custo e prazo. Cada simulação vira um lead para o
 time comercial, que gerencia catálogo, preços e leads no painel administrativo.
@@ -15,6 +15,7 @@ time comercial, que gerencia catálogo, preços e leads no painel administrativo
 - Tailwind CSS 4 com os tokens do site da KXP (cores `kxp-*`, Oxanium e Ubuntu)
 - OpenRouter (LLM, DeepSeek V4.1 Flash)
 - Zod (validação), Vitest (testes), ESLint + Prettier
+- Resend (envio de emails)
 
 ## Pré-requisitos
 
