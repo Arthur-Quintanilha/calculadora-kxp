@@ -1,20 +1,29 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { filtroPainel } from '#lib/leads.ts';
 import {
 	atualizarStatusLead,
-	filtrarPainel,
+	consultarPainel,
 	LeadAdminError,
 	listarPainel
 } from '#lib/server/services/leads-admin.ts';
-import { statusLeadSchema } from '#lib/server/validators/leads.ts';
+import { consultaPainelSchema, statusLeadSchema } from '#lib/server/validators/leads.ts';
 
 export const load: PageServerLoad = async ({ url }) => {
-	const filtro = filtroPainel(url.searchParams.get('situacao'));
+	const consulta = consultaPainelSchema.parse({
+		situacao: url.searchParams.get('situacao'),
+		periodo: url.searchParams.get('periodo') ?? undefined,
+		tipo: url.searchParams.get('tipo') ?? '',
+		complexidade: url.searchParams.get('complexidade') ?? undefined,
+		busca: url.searchParams.get('q') ?? ''
+	});
 	const todas = await listarPainel();
+	const tipos = [...new Set(todas.map((linha) => linha.tipo))].sort((a, b) =>
+		a.localeCompare(b, 'pt-BR')
+	);
 	return {
-		filtro,
-		linhas: filtrarPainel(todas, filtro),
+		consulta,
+		tipos,
+		linhas: consultarPainel(todas, consulta),
 		totais: {
 			simulacoes: todas.length,
 			comContato: todas.filter((linha) => linha.lead).length,

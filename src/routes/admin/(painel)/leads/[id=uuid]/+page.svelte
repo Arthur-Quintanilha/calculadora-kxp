@@ -9,14 +9,10 @@
 
 	let { data, form }: PageProps = $props();
 
-	const rota = resolve('/admin/(painel)/leads');
 	const campo =
 		'rounded-lg border-white/20 bg-kxp-ink text-sm text-slate-100 focus:border-kxp-blue-400 focus:ring-kxp-blue-400';
 	const detalhe = $derived(data.detalhe);
-	const volta = $derived.by(() => {
-		const situacao = page.url.searchParams.get('situacao');
-		return situacao ? `${rota}?situacao=${situacao}` : rota;
-	});
+	const busca = $derived(page.url.searchParams.toString());
 	const quando = (iso: string) =>
 		new Date(iso).toLocaleString('pt-BR', {
 			dateStyle: 'short',
@@ -27,7 +23,10 @@
 
 <svelte:head><title>{detalhe.protocolo} · Leads e simulações</title></svelte:head>
 
-<a href={volta} class="text-sm">Voltar para leads e simulações</a>
+<a
+	href={busca ? resolve(`/admin/(painel)/leads?${busca}`) : resolve('/admin/(painel)/leads')}
+	class="text-sm">Voltar para leads e simulações</a
+>
 
 <header class="mt-4 max-w-3xl">
 	<h1 class="text-3xl font-bold text-balance text-white">{detalhe.protocolo}</h1>

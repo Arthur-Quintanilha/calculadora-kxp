@@ -1,8 +1,9 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { leads, simulacoes } from '#lib/server/db/schema.ts';
+import type { Complexidade } from '#lib/complexidade.ts';
 import { protocolo } from '#lib/formatacao.ts';
-import { type FiltroPainel, type StatusLead } from '#lib/leads.ts';
+import { type FiltroPainel, type PeriodoPainel, type StatusLead } from '#lib/leads.ts';
 
 export class LeadAdminError extends Error {}
 
@@ -136,10 +137,61 @@ function leadDe(
 	};
 }
 
+export type ConsultaPainel = {
+	situacao: FiltroPainel;
+	periodo: PeriodoPainel;
+	tipo: string;
+	complexidade: 'todas' | Complexidade;
+	busca: string;
+};
+
 export function filtrarPainel(linhas: LinhaPainel[], filtro: FiltroPainel) {
 	if (filtro === 'todas') return linhas;
 	if (filtro === 'sem_contato') return linhas.filter((linha) => !linha.lead);
+	if (filtro === 'com_contato') return linhas.filter((linha) => linha.lead);
 	return linhas.filter((linha) => linha.lead?.status === filtro);
+}
+
+/** Início do período em America/Sao_Paulo. `ano` começa em 1º de janeiro. */
+export function inicioDoPeriodo(periodo: PeriodoPainel, agora: Date): Date | null {
+	if (periodo === 'todos') return null;
+	if (periodo === 'ano') {
+		const ano = new Intl.DateTimeFormat('en-CA', {
+			timeZone: 'America/Sao_Paulo',
+			year: 'numeric'
+		}).format(agora);
+		return new Date(`${ano}-01-01T03:00:00.000Z`);
+	}
+	const dias = periodo === '7-dias' ? 7 : periodo === '30-dias' ? 30 : 90;
+	return new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000);
+}
+
+export function consultarPainel(
+	linhas: LinhaPainel[],
+	consulta: ConsultaPainel,
+	agora = new Date()
+) {
+	const desde = inicioDoPeriodo(consulta.periodo, agora)?.getTime() ?? null;
+	const termo = consulta.busca.trim().toLocaleLowerCase('pt-BR');
+	return filtrarPainel(linhas, consulta.situacao).filter((linha) => {
+		if (consulta.tipo && linha.tipo !== consulta.tipo) return false;
+		if (consulta.complexidade !== 'todas' && linha.complexidade !== consulta.complexidade)
+			return false;
+		if (desde !== null && new Date(linha.criadoEm).getTime() < desde) return false;
+		if (!termo) return true;
+		const texto = [
+			linha.protocolo,
+			linha.tipo,
+			linha.descricao,
+			linha.lead?.nome,
+			linha.lead?.email,
+			linha.lead?.empresa
+		]
+			.filter(Boolean)
+			.join(' ')
+			.toLocaleLowerCase('pt-BR');
+		return texto.includes(termo);
+	});
 }
 
 export async function atualizarStatusLead(id: string, status: StatusLead) {
