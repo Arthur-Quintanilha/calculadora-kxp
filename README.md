@@ -2,7 +2,7 @@
 
 **Links úteis**
 
-- [Relatórios](docs/)
+- [Relatórios UX](docs/)
 - [Vídeo de apresentação](https://youtu.be/ilJgGA3cXEw)
 - [Projeto publicado](https://calculadora-kxp-75993231318.southamerica-east1.run.app/)
 
